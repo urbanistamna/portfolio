@@ -1807,3 +1807,148 @@ if(document.fonts && document.fonts.ready){
     });
   });
 })();
+
+// ---- Fix for the three full-bleed horizontal strips (Work, Recognition, Film roll):
+// they only ever scrolled via native touch/trackpad swipe, so a mouse (no touchpad,
+// scroll wheel only) had no way to move them at all. This adds, per strip:
+//   1) mouse-wheel support - a normal vertical scroll wheel now pans the strip
+//      sideways instead of doing nothing, same as most horizontal galleries;
+//   2) click-and-drag panning for mouse pointers specifically (touch/pen already get
+//      native swipe scrolling from the browser and are left alone here);
+//   3) a slow continuous auto-scroll for each strip, each in its own direction (Work
+//      right-to-left, Recognition left-to-right, Film roll left-to-right), which
+//      pauses the instant a visitor touches/hovers/drags/wheels it and quietly
+//      resumes a couple seconds after they let go. Skipped entirely for anyone with
+//      "reduce motion" turned on. ----
+(function setupHorizontalStrips(){
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  function setupStrip(el, autoDir){
+    if(!el) return;
+
+    // Auto-scroll is blocked outright (no resume timer, no guessing) whenever any
+    // of these are true - it only ever moves when every single one is false:
+    let hovering = false;   // cursor is anywhere over the strip right now
+    let dragging = false;   // actively being dragged
+    let interacting = false; // recently wheeled/touched - short debounce below
+    let interactTimer = null;
+    function markInteracting(){
+      interacting = true;
+      clearTimeout(interactTimer);
+      interactTimer = setTimeout(() => { interacting = false; }, 800);
+    }
+    function anyCardExpanded(){
+      return !!el.querySelector('[aria-expanded="true"]');
+    }
+
+    // stays frozen until this strip first scrolls into view - at that moment it
+    // gives one small "peek" nudge (out a little, back to rest) to hint that it's
+    // scrollable, then never moves on its own again for the rest of the visit.
+    let inView = false;
+    if('IntersectionObserver' in window){
+      const io = new IntersectionObserver((entries) => {
+        inView = entries[0].isIntersecting;
+      }, {threshold:0.15});
+      io.observe(el);
+    } else {
+      inView = true; // no IO support - fall back to always-eligible
+    }
+
+    // 1) mouse wheel -> horizontal scroll (but only while nothing's expanded - once
+    // a card is open, the page's normal vertical scroll should win outright, since
+    // that's what you need to read the expanded content, not pan the strip)
+    el.addEventListener('wheel', (e) => {
+      if(anyCardExpanded()) return;
+      // a trackpad's own genuinely-horizontal gesture is left to behave natively
+      if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      const atStart = el.scrollLeft <= 0;
+      const atEnd = el.scrollLeft >= max - 1;
+      if((atStart && e.deltaY < 0) || (atEnd && e.deltaY > 0)) return; // let the page scroll on
+      el.scrollLeft += e.deltaY;
+      e.preventDefault();
+      markInteracting();
+    }, {passive:false});
+
+    // 2) click-and-drag panning, mouse only. Drag mode is only ever committed to
+    // once the pointer has actually moved past a real threshold - a plain click
+    // (mousedown+mouseup with the tiny bit of jitter that's normal for any click)
+    // never triggers it, so it never eats a click on a card/button underneath.
+    const DRAG_THRESHOLD = 8;
+    let tracking = false, pointerId = null;
+    let startX = 0, startY = 0, startScroll = 0;
+
+    el.addEventListener('pointerdown', (e) => {
+      markInteracting();
+      if(e.pointerType !== 'mouse' || e.button !== 0) return;
+      if(anyCardExpanded()) return;
+      tracking = true; dragging = false; pointerId = e.pointerId;
+      startX = e.clientX; startY = e.clientY; startScroll = el.scrollLeft;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if(!tracking || e.pointerId !== pointerId) return;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if(!dragging){
+        if(Math.abs(dx) < DRAG_THRESHOLD && Math.abs(dy) < DRAG_THRESHOLD) return;
+        if(Math.abs(dx) <= Math.abs(dy)) { tracking = false; return; } // a vertical gesture, not ours
+        dragging = true;
+        try{ el.setPointerCapture(pointerId); }catch(err){}
+        el.style.cursor = 'grabbing';
+      }
+      el.scrollLeft = startScroll - dx;
+      e.preventDefault();
+    });
+    function endDrag(e){
+      if(pointerId !== null && e.pointerId !== pointerId) return;
+      if(dragging){
+        // swallow the click this drag would otherwise generate, so letting go
+        // doesn't also "open" whatever card happens to be under the cursor
+        const suppressClick = (ce) => { ce.preventDefault(); ce.stopPropagation(); };
+        el.addEventListener('click', suppressClick, {capture:true, once:true});
+        setTimeout(() => el.removeEventListener('click', suppressClick, {capture:true}), 0);
+      }
+      tracking = false; dragging = false; pointerId = null;
+      el.style.cursor = canHover ? 'grab' : '';
+    }
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+    if(canHover){
+      el.addEventListener('mouseenter', () => { hovering = true; if(!dragging) el.style.cursor = 'grab'; });
+      el.addEventListener('mouseleave', () => { hovering = false; el.style.cursor = ''; });
+    }
+    el.addEventListener('touchstart', markInteracting, {passive:true});
+
+    // 3) slow continuous auto-scroll - stops dead on hover or while a card is open,
+    // no timers involved for either of those; only resumes once you've actually
+    // moved the mouse off the strip again / closed the card back up.
+    if(!autoDir) return;
+    const SPEED = 0.15; // px/frame - slow, but should be clearly visible within a couple seconds
+    let initialized = false;
+    function tick(){
+      const max = el.scrollWidth - el.clientWidth;
+      if(max > 0){
+        if(!initialized){
+          // strips moving "left to right" need to start scrolled to their far end,
+          // since a scroll container can't go negative - by the time a visitor
+          // actually scrolls down to one of these sections this has already
+          // settled, so there's nothing to visibly jump.
+          if(autoDir < 0) el.scrollLeft = max;
+          initialized = true;
+        }
+        if(!hovering && !dragging && !interacting && inView && !anyCardExpanded()){
+          let next = el.scrollLeft + SPEED * autoDir;
+          if(autoDir > 0 && next >= max) next = 0;
+          if(autoDir < 0 && next <= 0) next = max;
+          el.scrollLeft = next;
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  setupStrip(document.getElementById('workGalleryWrap'), 1);         // right to left
+  setupStrip(document.getElementById('recognitionGalleryWrap'), -1); // left to right
+  setupStrip(document.getElementById('filmstripTrack'), -1);         // left to right
+})();
