@@ -75,10 +75,41 @@ const stops = [
 // Set at the body level so it's the default everywhere, but clickable elements (buttons,
 // links, etc.) keep their own local cursor:pointer, meaning the hand cursor still shows
 // on hover over anything clickable, same as normal web behavior.
-function planeCursorURL(angleDeg){
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><g transform='rotate(${angleDeg} 15 15)'><path d='M2 14 L28 3 L15 27 L12 16 Z' fill='%23F8F4EC' stroke='%232B2B2B' stroke-width='1.4' stroke-linejoin='round'/><path d='M12 16 L15 27 L20 18 Z' fill='%23D3D1C7' stroke='%232B2B2B' stroke-width='1'/></g></svg>`;
-  return `url("data:image/svg+xml;utf8,${svg}") 15 15, auto`;
+function planeCursorSVG(angleDeg){
+  return `<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><g transform='rotate(${angleDeg} 15 15)'><path d='M2 14 L28 3 L15 27 L12 16 Z' fill='%23F8F4EC' stroke='%232B2B2B' stroke-width='1.4' stroke-linejoin='round'/><path d='M12 16 L15 27 L20 18 Z' fill='%23D3D1C7' stroke='%232B2B2B' stroke-width='1'/></g></svg>`;
 }
+function planeCursorURL(angleDeg){
+  return `url("data:image/svg+xml;utf8,${planeCursorSVG(angleDeg)}") 15 15, auto`;
+}
+// The rotated cursor is one of 24 fixed angles (snapped to 15deg steps), each a
+// distinct data-URI "image". A browser only shows a custom cursor image once
+// it has decoded it - the very first time any given angle's URL is assigned to
+// cursor, there's a brief window where the image isn't ready yet and the
+// cursor falls back to the "auto" keyword (the plain system arrow) before
+// snapping to the plane. That's the flash you see when the pointer changes
+// direction and lands on an angle it hasn't shown yet. Fix: decode every
+// possible angle into the browser's image cache up front (via a plain Image()
+// object, same trick used for preloading <img> sources) so by the time any of
+// them is actually used as a cursor, it's already cached and swaps instantly.
+// Cache covers a full 0-345deg sweep (24 steps). Whatever angle the mousemove
+// math below works out to, it gets normalized into this same 0-345 range
+// before being used, so it always lands on one of these pre-decoded images -
+// never a value the cache doesn't have.
+const planeCursorCache = [];
+for(let a = 0; a < 360; a += 15){
+  const img = new Image();
+  img.src = `data:image/svg+xml;utf8,${planeCursorSVG(a)}`;
+  planeCursorCache.push(img);
+}
+// Same first-use decode gap applies to the static "big hand" cursor (defined in
+// style.css, shown on links/buttons/etc.) - preload it too so switching from
+// the plane cursor to the hand cursor on the very first hover doesn't flash
+// the system arrow either. Must stay byte-identical to the CSS rule's data URI.
+(function preloadHandCursor(){
+  const handSVG = `<svg xmlns='http://www.w3.org/2000/svg' width='34' height='38' viewBox='0 0 50 56'><rect x='12' y='26' width='26' height='22' rx='9' fill='%23FFFDF9' stroke='%232B2B2B' stroke-width='2.4'/><rect x='14' y='5' width='9' height='26' rx='4.5' fill='%23FFFDF9' stroke='%232B2B2B' stroke-width='2.4'/><rect x='23' y='9' width='8' height='22' rx='4' fill='%23FFFDF9' stroke='%232B2B2B' stroke-width='2.2'/><rect x='31' y='13' width='7.5' height='18' rx='3.7' fill='%23FFFDF9' stroke='%232B2B2B' stroke-width='2'/><path d='M12 37 C5 35 4.5 28 10 26 C13.5 24.6 16 27 16 30.5 L16 40 Z' fill='%23FFFDF9' stroke='%232B2B2B' stroke-width='2.4' stroke-linejoin='round'/><line x1='23' y1='31' x2='23' y2='35' stroke='%232B2B2B' stroke-width='1.4'/><line x1='31' y1='31' x2='31' y2='35' stroke='%232B2B2B' stroke-width='1.4'/></svg>`;
+  const img = new Image();
+  img.src = `data:image/svg+xml;utf8,${handSVG}`;
+})();
 document.body.style.cursor = planeCursorURL(0);
 let lastMouseX = null, lastMouseY = null, lastCursorAngle = 0;
 document.addEventListener('mousemove', (e) => {
@@ -87,7 +118,8 @@ document.addEventListener('mousemove', (e) => {
     if(Math.hypot(dx, dy) > 3){
       // artwork's drawn "nose" naturally points up-right (~ -43deg); rotate relative to that
       const moveAngle = Math.atan2(dy, dx) * 180 / Math.PI;
-      const snapped = Math.round((moveAngle + 43) / 15) * 15;
+      let snapped = Math.round((moveAngle + 43) / 15) * 15;
+      snapped = ((snapped % 360) + 360) % 360; // normalize to 0-345, matching the cache
       if(snapped !== lastCursorAngle){
         document.body.style.cursor = planeCursorURL(snapped);
         lastCursorAngle = snapped;
@@ -1842,14 +1874,41 @@ if(document.fonts && document.fonts.ready){
       return !!el.querySelector('[aria-expanded="true"]');
     }
 
-    // stays frozen until this strip first scrolls into view - at that moment it
-    // gives one small "peek" nudge (out a little, back to rest) to hint that it's
-    // scrollable, then never moves on its own again for the rest of the visit.
+    // stays frozen until this strip scrolls into view - at that moment it gives
+    // one small "peek" nudge (out a little, back to rest) to hint that it's
+    // scrollable. Unlike the old once-per-visit version, the observer is kept
+    // alive (no disconnect()), and a wasInView flag makes sure the nudge only
+    // fires on the actual crossing into view - not on every intersection
+    // callback - so scrolling past the section and back to it re-triggers the
+    // nudge every time, without it repeating while you just sit on the section.
     let inView = false;
+    let wasInView = false;
+    function nudgeOnce(){
+      if(reduceMotion) return;
+      // don't interrupt a strip mid-drag/hover/wheel, or restart the nudge on
+      // top of itself if it somehow re-fires while already animating
+      if(hovering || dragging || interacting) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if(max <= 0) return;
+      const start = el.scrollLeft;
+      const distance = Math.min(40, max - start);
+      if(distance <= 4) return;
+      const duration = 700;
+      const t0 = performance.now();
+      function frame(now){
+        const t = Math.min((now - t0) / duration, 1);
+        el.scrollLeft = start + distance * Math.sin(t * Math.PI); // out and back
+        if(t < 1) requestAnimationFrame(frame);
+        else el.scrollLeft = start;
+      }
+      requestAnimationFrame(frame);
+    }
     if('IntersectionObserver' in window){
       const io = new IntersectionObserver((entries) => {
         inView = entries[0].isIntersecting;
-      }, {threshold:0.15});
+        if(inView && !wasInView) nudgeOnce();
+        wasInView = inView;
+      }, {threshold:0.3});
       io.observe(el);
     } else {
       inView = true; // no IO support - fall back to always-eligible
@@ -1922,8 +1981,8 @@ if(document.fonts && document.fonts.ready){
     // 3) slow continuous auto-scroll - stops dead on hover or while a card is open,
     // no timers involved for either of those; only resumes once you've actually
     // moved the mouse off the strip again / closed the card back up.
-    if(!autoDir) return;
-    const SPEED = 0.15; // px/frame - slow, but should be clearly visible within a couple seconds
+    if(reduceMotion || !autoDir) return;
+    const SPEED = 0.35; // px/frame, gentle
     let initialized = false;
     function tick(){
       const max = el.scrollWidth - el.clientWidth;
@@ -1948,7 +2007,10 @@ if(document.fonts && document.fonts.ready){
     requestAnimationFrame(tick);
   }
 
-  setupStrip(document.getElementById('workGalleryWrap'), 1);         // right to left
-  setupStrip(document.getElementById('recognitionGalleryWrap'), -1); // left to right
-  setupStrip(document.getElementById('filmstripTrack'), -1);         // left to right
+  // auto-scroll turned off entirely - these strips now just sit still (mouse-wheel
+  // scroll and click-drag panning below are unaffected, that's what actually fixes
+  // the "can't scroll with a mouse" problem this was all for)
+  setupStrip(document.getElementById('workGalleryWrap'), 0);
+  setupStrip(document.getElementById('recognitionGalleryWrap'), 0);
+  setupStrip(document.getElementById('filmstripTrack'), 0);
 })();
