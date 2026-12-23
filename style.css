@@ -23,6 +23,10 @@ body{
   color:var(--charcoal); font-family:'Inter', sans-serif; -webkit-font-smoothing:antialiased;
 }
 .wrap{max-width:1080px; margin:0 auto; padding:0 32px;}
+/* Big-screen scaling (CSS zoom on .wrap) is switched off for now. To turn it back on,
+   add these two lines here; script.js and the --vw/--vh units already support it:
+   @media (min-width:1500px){ .wrap{zoom:1.12; --vw:calc(1vw / 1.12); --vh:calc(1vh / 1.12);} }
+   @media (min-width:1800px){ .wrap{zoom:1.25; --vw:calc(1vw / 1.25); --vh:calc(1vh / 1.25);} } */
 
 /* sticky nav, hidden until you scroll past the hero, label updates per section.
    Fades from solid on the left (where the wordmark/label live) to fully transparent
@@ -418,7 +422,7 @@ svg#scene{width:100%; height:auto; display:block;}
    immediately next to it. No more rounded corners/tilt/shadow on the photo. */
 .index-list-section{padding:16px 0 70px;}
 .intro-split{
-  width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
+  width:calc(var(--vw,1vw) * 100); margin-left:calc(50% - var(--vw,1vw) * 50); margin-right:calc(50% - var(--vw,1vw) * 50);
   margin-top:24px;
   display:flex; align-items:flex-start;
 }
@@ -529,7 +533,7 @@ button,
 /* full-bleed image band used as a quiet visual pause between sections - no text,
    no interaction, just a breath before the next section starts */
 .section-break{
-  width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
+  width:calc(var(--vw,1vw) * 100); margin-left:calc(50% - var(--vw,1vw) * 50); margin-right:calc(50% - var(--vw,1vw) * 50);
   margin-top:56px;
   height:clamp(220px, 34vw, 460px); overflow:hidden;
   position:relative;
@@ -757,7 +761,7 @@ button,
    column on the left (top-aligned, not centered), photo filling the right column,
    object-fit:cover, rounded on the inside edge only. */
 .talkbooks-row{
-  width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
+  width:calc(var(--vw,1vw) * 100); margin-left:calc(50% - var(--vw,1vw) * 50); margin-right:calc(50% - var(--vw,1vw) * 50);
   display:grid; grid-template-columns:1fr minmax(260px, min(38%, 480px)); align-items:start;
 }
 .talkbooks-left-col{padding:0 clamp(20px,4vw,40px) 24px clamp(24px,5vw,64px);}
@@ -993,7 +997,7 @@ button,
    the browser window; the mask fades cards out at the edges rather than hard-clipping. ---- */
 .work-gallery-wrap{
   position:relative; margin-top:8px;
-  width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
+  width:calc(var(--vw,1vw) * 100); margin-left:calc(50% - var(--vw,1vw) * 50); margin-right:calc(50% - var(--vw,1vw) * 50);
   overflow-x:auto; overflow-y:hidden; padding:6px 0 14px;
   touch-action:pan-x;
   scrollbar-width:none; -ms-overflow-style:none;
@@ -1284,7 +1288,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
    crop via object-fit:cover), plain text on the left. No overlay, no gradient, no dark
    panel, just the two of them side by side. ---- */
 .work-break{
-  width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
+  width:calc(var(--vw,1vw) * 100); margin-left:calc(50% - var(--vw,1vw) * 50); margin-right:calc(50% - var(--vw,1vw) * 50);
   margin-top:56px;
   display:grid; grid-template-columns:1fr 0.65fr; align-items:stretch;
   min-height:min(38vh, 340px);
@@ -1336,7 +1340,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
    rather than the pinned colored-paper look used before. ---- */
 .recognition-gallery-wrap{
   position:relative; margin-top:8px;
-  width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
+  width:calc(var(--vw,1vw) * 100); margin-left:calc(50% - var(--vw,1vw) * 50); margin-right:calc(50% - var(--vw,1vw) * 50);
   overflow-x:auto; overflow-y:hidden; padding:14px 0 30px;
   touch-action:pan-x;
   scrollbar-width:none; -ms-overflow-style:none;
@@ -1650,7 +1654,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
    the heading (see script.js), since they mix portrait and landscape orientation and
    each tile keeps its own natural aspect ratio. ---- */
 .map-feature-row{
-  width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
+  width:calc(var(--vw,1vw) * 100); margin-left:calc(50% - var(--vw,1vw) * 50); margin-right:calc(50% - var(--vw,1vw) * 50);
   display:grid; grid-template-columns:1fr minmax(260px, min(38%, 560px)); align-items:start;
 }
 .map-feature-left-col{
@@ -1761,7 +1765,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
 }
 .map-lightbox.is-open{opacity:1; visibility:visible; transition:opacity 0.3s ease;}
 .map-lightbox-img{
-  max-width:min(88vw, 1100px); max-height:86vh; object-fit:contain;
+  max-width:min(calc(var(--vw,1vw) * 88), 1100px); max-height:calc(var(--vh,1vh) * 86); object-fit:contain;
   border-radius:3px; box-shadow:0 20px 60px rgba(0,0,0,0.5);
   opacity:0; transform:scale(0.97); transition:opacity 0.3s ease, transform 0.3s ease;
 }
@@ -1796,7 +1800,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
    with love" line and the citiescapebyamna pill+logo sit underneath the quote. ---- */
 .studio-quote-row{
   position:relative;
-  width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
+  width:calc(var(--vw,1vw) * 100); margin-left:calc(50% - var(--vw,1vw) * 50); margin-right:calc(50% - var(--vw,1vw) * 50);
   margin-top:20px;
   display:grid; grid-template-columns:0.85fr 1fr; align-items:stretch;
   min-height:min(46vh, 420px);
@@ -1915,7 +1919,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
    so they always tile cleanly across however wide the strip's content makes it,
    without any JS needed to count/measure. */
 .filmstrip-wrap{
-  width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
+  width:calc(var(--vw,1vw) * 100); margin-left:calc(50% - var(--vw,1vw) * 50); margin-right:calc(50% - var(--vw,1vw) * 50);
   margin-top:24px; background:#1b1a17; padding:12px 0;
 }
 .filmstrip-perf{
@@ -1982,7 +1986,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
 }
 .art-lightbox.is-open{opacity:1; visibility:visible; transition:opacity 0.3s ease;}
 .art-lightbox-img{
-  max-width:min(88vw, 1100px); max-height:86vh; object-fit:contain;
+  max-width:min(calc(var(--vw,1vw) * 88), 1100px); max-height:calc(var(--vh,1vh) * 86); object-fit:contain;
   border-radius:3px; box-shadow:0 20px 60px rgba(0,0,0,0.5);
   opacity:0; transform:scale(0.97); transition:opacity 0.3s ease, transform 0.3s ease;
 }
@@ -2263,3 +2267,19 @@ footer.site-footer{
   }
 }
 @media (prefers-reduced-motion: reduce){ .work-detail-photo{transition:none;} }
+
+/* Phones: the small photos inside an opened Work or Recognition card are 100px each,
+   so four of them (about 440px) don't fit a phone-width card; the fourth was cut off
+   in Recognition and dropped to its own row in Work. On narrow screens they share
+   the row equally instead, four across, each a little smaller. */
+@media (max-width:560px){
+  .work-detail-photos,
+  .recognition-detail-photos{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px;}
+  .work-detail-photo,
+  .recognition-detail-photos .work-detail-photo{width:auto;}
+  .work-detail-photo-tape{width:24px; height:9px; top:-5px;}
+  /* and the opened card itself stays narrower than the screen, so its right edge
+     (and the fourth photo) never slides under the edge of the phone */
+  .work-gallery-card.is-expanded,
+  .recognition-card.is-expanded{width:calc(100vw - 76px);}
+}

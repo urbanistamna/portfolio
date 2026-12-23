@@ -51,6 +51,18 @@ function playPageFlip(isOpening){
   });
 })();
 
+// On large screens style.css scales the page up with CSS zoom (see .wrap). Inside a
+// zoomed area, getBoundingClientRect() and mouse positions are in on-screen pixels,
+// while style values (left, width, height) are in the element's own CSS pixels. This
+// returns that ratio for an element (1 when nothing is zoomed), so any measurement that
+// gets written back into a style can be divided by it. Works the same in every browser
+// because it compares the element's on-screen width with its own layout width.
+function cssZoomOf(el){
+  if(!el || !el.offsetWidth) return 1;
+  const z = el.getBoundingClientRect().width / el.offsetWidth;
+  return z > 0 ? z : 1;
+}
+
 const svgNS = "http://www.w3.org/2000/svg";
 const svgEl = document.getElementById('scene');
 const wrapEl = document.getElementById('streetWrap');
@@ -179,10 +191,11 @@ wireMenuToggle(document.getElementById('navOpenSticky'), document.getElementById
     }
     if(!photoImg.naturalWidth || !photoImg.naturalHeight) return; // not loaded yet
 
+    const z = cssZoomOf(introSplit);
     const splitRect = introSplit.getBoundingClientRect();
     const listRect = indexList.getBoundingClientRect();
-    const offsetTop = listRect.top - splitRect.top;
-    const targetHeight = listRect.height;
+    const offsetTop = (listRect.top - splitRect.top) / z;
+    const targetHeight = listRect.height / z;
     if(targetHeight < 40) return; // tabs haven't laid out yet, try again later
 
     const ratio = photoImg.naturalWidth / photoImg.naturalHeight;
@@ -284,7 +297,7 @@ function sizeRoleTicker(){
   if(!viewportEl) return;
   const spans = viewportEl.querySelectorAll('.role-marquee-track span');
   if(spans.length < 2) return;
-  viewportEl.style.width = spans[1].getBoundingClientRect().width + 'px';
+  viewportEl.style.width = spans[1].getBoundingClientRect().width / cssZoomOf(viewportEl) + 'px';
 }
 if(document.getElementById('roleViewport')){
   window.addEventListener('load', sizeRoleTicker);
@@ -666,6 +679,18 @@ function buildLocationMarkup(locationString){
       requestAnimationFrame(() => {
         card.scrollIntoView({behavior:'smooth', inline:'nearest', block:'nearest'});
       });
+      // the card grows wider over ~0.45s, so the scroll above is worked out from its
+      // old, narrower width and can leave the opened card's right edge off-screen
+      // (most noticeable on phones). Once it has finished growing, nudge it fully
+      // into view again.
+      const settle = (e) => {
+        if(e.target !== card || e.propertyName !== 'width') return;
+        card.removeEventListener('transitionend', settle);
+        if(card.classList.contains('is-expanded')){
+          card.scrollIntoView({behavior:'smooth', inline:'nearest', block:'nearest'});
+        }
+      };
+      card.addEventListener('transitionend', settle);
     }
   }
 
@@ -885,6 +910,15 @@ if(recognitionCards.length){
     requestAnimationFrame(() => {
       card.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
     });
+    // same as the Work gallery: re-centre once the card has finished widening
+    const settle = (e) => {
+      if(e.target !== card || e.propertyName !== 'width') return;
+      card.removeEventListener('transitionend', settle);
+      if(card.classList.contains('is-expanded')){
+        card.scrollIntoView({behavior:'smooth', inline:'center', block:'nearest'});
+      }
+    };
+    card.addEventListener('transitionend', settle);
   }
 
   function closeRecCard(card){
@@ -1486,9 +1520,10 @@ if(document.fonts && document.fonts.ready){
   }
 
   function positionUnderSpine(spine){
+    const z = cssZoomOf(stage);
     const stageRect = stage.getBoundingClientRect();
     const spineRect = spine.getBoundingClientRect();
-    const spineCenter = (spineRect.left - stageRect.left) + spineRect.width / 2;
+    const spineCenter = ((spineRect.left - stageRect.left) + spineRect.width / 2) / z;
     const openWidth = open.offsetWidth;
     const maxLeft = Math.max(0, stage.clientWidth - openWidth);
     const left = Math.min(Math.max(0, spineCenter - openWidth / 2), maxLeft);
@@ -1590,7 +1625,7 @@ if(document.fonts && document.fonts.ready){
     titleEl.style.fontSize = '';
     spine.classList.remove('book-spine--wide', 'book-spine--narrow', 'book-spine--title-wrap', 'book-spine--author-line');
 
-    const width = spine.getBoundingClientRect().width;
+    const width = spine.offsetWidth;
     if(width >= 44){
       spine.classList.add('book-spine--wide');
     } else if(width <= 30){
@@ -1828,12 +1863,13 @@ if(document.fonts && document.fonts.ready){
 
     wrap.addEventListener('mousemove', (e) => {
       const rect = wrap.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
+      const z = cssZoomOf(wrap);
+      const x = (e.clientX - rect.left) / z;
+      const y = (e.clientY - rect.top) / z;
       lens.classList.add('is-visible');
       lens.style.left = (x - LENS_SIZE / 2) + 'px';
       lens.style.top = (y - LENS_SIZE / 2) + 'px';
-      lens.style.backgroundSize = (rect.width * SCALE) + 'px ' + (rect.height * SCALE) + 'px';
+      lens.style.backgroundSize = (wrap.offsetWidth * SCALE) + 'px ' + (wrap.offsetHeight * SCALE) + 'px';
       lens.style.backgroundPosition =
         (-(x * SCALE - LENS_SIZE / 2)) + 'px ' + (-(y * SCALE - LENS_SIZE / 2)) + 'px';
     });
