@@ -1703,6 +1703,9 @@ if(document.fonts && document.fonts.ready){
     // .book-open-close is the bookshelf panel, and the two lightboxes.
     { selector: '.popup-close, .work-gallery-detail-close, .book-open-close, .map-lightbox-close, .art-lightbox-close', color: 'rgba(26,26,26,0.55)' },
     { selector: '.work-gallery-hint, .recognition-hint', color: 'rgba(26,26,26,0.55)' },
+    // polaroids inside an opened card (open the photo lightbox) - listed before the
+    // cards themselves so the photo, not the whole card, is what gets the dot
+    { selector: '.work-detail-photo', color: 'rgba(26,26,26,0.55)' },
     { selector: '.work-gallery-card', color: 'rgba(26,26,26,0.55)' },
     { selector: '.recognition-card', color: 'rgba(26,26,26,0.55)' },
     { selector: '.map-tile', color: 'rgba(26,26,26,0.55)' },
@@ -2013,4 +2016,77 @@ if(document.fonts && document.fonts.ready){
   setupStrip(document.getElementById('workGalleryWrap'), 0);
   setupStrip(document.getElementById('recognitionGalleryWrap'), 0);
   setupStrip(document.getElementById('filmstripTrack'), 0);
+})();
+
+// ---- Polaroid photos inside an opened Work or Recognition card: clicking one opens
+// it full size in its own lightbox, with prev/next stepping through the other photos
+// of that same card only. Uses event delegation since the polaroids are built later,
+// the first time a card is opened. Photos that never loaded (.no-image) are skipped. ----
+(function(){
+  const lightbox = document.getElementById('photoLightbox');
+  if(!lightbox) return;
+  const lightboxImg = document.getElementById('photoLightboxImg');
+  const lightboxCount = document.getElementById('photoLightboxCount');
+  const btnClose = document.getElementById('photoLightboxClose');
+  const btnPrev = document.getElementById('photoLightboxPrev');
+  const btnNext = document.getElementById('photoLightboxNext');
+
+  let photos = [];        // src list for the card currently being viewed
+  let currentIndex = -1;
+  let returnFocusTo = null;
+
+  function showIndex(i){
+    currentIndex = (i + photos.length) % photos.length;
+    lightboxImg.src = photos[currentIndex];
+    lightboxCount.textContent = `${currentIndex + 1} / ${photos.length}`;
+    const single = photos.length < 2;
+    btnPrev.hidden = single; btnNext.hidden = single; lightboxCount.hidden = single;
+  }
+
+  function openLightbox(list, i, opener){
+    photos = list;
+    returnFocusTo = opener;
+    showIndex(i);
+    lightbox.classList.add('is-open');
+    lightbox.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    // move focus into the lightbox so Escape closes only the lightbox, not the card
+    btnClose.focus({preventScroll:true});
+    playTone(720, 0.12, 0.05);
+  }
+
+  function closeLightbox(){
+    lightbox.classList.remove('is-open');
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    currentIndex = -1;
+    if(returnFocusTo) returnFocusTo.focus({preventScroll:true});
+    playTone(420, 0.1, 0.035);
+  }
+
+  document.addEventListener('click', (e) => {
+    const photo = e.target.closest('.work-detail-photo');
+    if(!photo) return;
+    const panel = photo.closest('.work-detail-photos');
+    if(!panel) return;
+    const loaded = Array.from(panel.querySelectorAll('.work-detail-photo-inner:not(.no-image) .work-detail-photo-img'))
+      .filter(img => img.getAttribute('src'));
+    const clickedImg = photo.querySelector('.work-detail-photo-inner:not(.no-image) .work-detail-photo-img');
+    const index = loaded.indexOf(clickedImg);
+    if(index === -1) return; // placeholder, nothing to show
+    e.stopPropagation();
+    openLightbox(loaded.map(img => img.src), index, photo.closest('[tabindex]'));
+  });
+
+  btnClose.addEventListener('click', closeLightbox);
+  btnNext.addEventListener('click', () => { showIndex(currentIndex + 1); playTone(640, 0.07, 0.03); });
+  btnPrev.addEventListener('click', () => { showIndex(currentIndex - 1); playTone(640, 0.07, 0.03); });
+  lightbox.addEventListener('click', (e) => { if(e.target === lightbox) closeLightbox(); });
+
+  document.addEventListener('keydown', (e) => {
+    if(currentIndex === -1) return;
+    if(e.key === 'Escape'){ e.stopPropagation(); closeLightbox(); }
+    else if(e.key === 'ArrowRight' && photos.length > 1){ showIndex(currentIndex + 1); playTone(640, 0.07, 0.03); }
+    else if(e.key === 'ArrowLeft' && photos.length > 1){ showIndex(currentIndex - 1); playTone(640, 0.07, 0.03); }
+  });
 })();

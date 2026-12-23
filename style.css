@@ -578,7 +578,7 @@ button,
    a blurred copy of the card's own photo behind a translucent tint, writing on top,
    scrollable internally if the entry runs long). ---- */
 .reflections-grid{
-  display:grid; grid-template-columns:repeat(6, 1fr); gap:14px; margin-top:28px;
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:18px; margin-top:28px;
 }
 .reflection-card{
   position:relative; aspect-ratio:3/3.7; perspective:2200px; cursor:pointer;
@@ -647,7 +647,7 @@ button,
   display:flex; flex-direction:column; gap:2px;
   background:linear-gradient(to top, rgba(43,43,43,0.78), rgba(43,43,43,0));
 }
-.reflection-card--image-front .reflection-card-face--front .reflection-card-date{color:var(--asphalt); font-size:9px;}
+.reflection-card--image-front .reflection-card-face--front .reflection-card-date{color:var(--asphalt); font-size:10px;}
 .reflection-card--image-front .reflection-card-face--front .reflection-card-title{color:var(--paper);}
 
 /* whichever face holds the writing gets an actual frosted-glass treatment: a blurred
@@ -675,7 +675,7 @@ button,
 }
 .reflection-card-text-scroll{
   position:relative; z-index:1; height:100%; width:100%;
-  padding:16px 15px; display:flex; flex-direction:column; gap:6px;
+  padding:20px 18px; display:flex; flex-direction:column; gap:8px;
   overflow-y:auto; overflow-x:hidden;
   scrollbar-width:thin; scrollbar-color:rgba(43,43,43,0.3) transparent;
 }
@@ -696,19 +696,16 @@ button,
   font-weight:700; text-transform:uppercase; color:var(--text-secondary);
 }
 .reflection-card-title{
-  font-family:'Special Elite','Inter',monospace; font-weight:700; font-size:12.5px;
+  font-family:'Special Elite','Inter',monospace; font-weight:700; font-size:14.5px;
   line-height:1.2; color:var(--charcoal); letter-spacing:0.01em;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .reflection-card-face--text .reflection-card-title{color:var(--paper);}
 .reflection-card-text{
-  font-family:'Special Elite','Amaranth',monospace; font-weight:700; font-size:12.5px; line-height:1.65;
+  font-family:'Special Elite','Amaranth',monospace; font-weight:700; font-size:13.5px; line-height:1.65;
   color:var(--paper); margin:0;
 }
 
-@media (max-width:1100px){
-  .reflections-grid{grid-template-columns:repeat(4, 1fr);}
-}
 @media (max-width:900px){
   .reflections-grid{grid-template-columns:repeat(3, 1fr);}
 }
@@ -1367,7 +1364,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
 .recognition-card:focus-visible .recognition-photo-frame{outline:2px dashed var(--terracotta); outline-offset:3px;}
 /* opened card widens so the detail panel underneath has room to breathe, while the
    circle itself, centered via align-items:center above, stays exactly the same size */
-.recognition-card.is-expanded{width:min(400px, 92vw);}
+.recognition-card.is-expanded{width:min(462px, 92vw);}
 /* the headshot/main photo, blank/paper until it loads, dotted ring instead of a solid
    line, no color, no tilt. Same dashed-fallback pattern as the Work gallery's photo
    cards so a missing file never shows a broken-image icon. */
@@ -1410,7 +1407,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
   width:100%; max-height:0; overflow:hidden; opacity:0;
   transition:max-height 0.4s ease, opacity 0.3s ease;
 }
-.recognition-detail.open{max-height:640px; opacity:1;}
+.recognition-detail.open{max-height:900px; opacity:1;}
 .recognition-detail-inner{
   position:relative; margin-top:12px; padding-top:12px; text-align:left;
   border-top:1px solid var(--border);
@@ -1422,8 +1419,8 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
   margin:2px 0 8px; flex-wrap:wrap;
 }
 .recognition-detail-title{
-  font-family:'Big Shoulders Display',sans-serif; font-weight:800; font-size:17px;
-  line-height:1.25; color:var(--charcoal); flex:1; min-width:0;
+  font-family:'Big Shoulders Display',sans-serif; font-weight:800; font-size:clamp(19px,3vw,24px);
+  line-height:1.2; color:var(--charcoal); flex:1; min-width:0;
 }
 .recognition-detail-readmore, .recognition-detail-close{flex-shrink:0;}
 /* year + location + org logos all sit together in their own row below the title */
@@ -1438,8 +1435,8 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
 .recognition-detail-photos{flex-wrap:nowrap; padding:10px 8px 0; margin-bottom:14px;}
 /* Recognition's polaroids drop the white paper margin (background + padding) that the
    Work gallery's keep, so the photo fills right up to the border, tape stays as-is */
-.recognition-detail-photos .work-detail-photo{width:76px; flex-shrink:0; background:none; padding:0;}
-.recognition-detail-desc{font-family:'Inter',sans-serif; font-size:12.5px; line-height:1.65; color:var(--charcoal); margin-bottom:2px;}
+.recognition-detail-photos .work-detail-photo{width:100px; flex-shrink:0; background:none; padding:0;}
+.recognition-detail-desc{font-family:'Inter',sans-serif; font-size:13.5px; line-height:1.65; color:var(--charcoal); margin-bottom:2px;}
 .recognition-detail-desc a{color:var(--terracotta); font-weight:700; text-decoration:none;}
 .recognition-detail-desc a:hover{text-decoration:underline;}
 
@@ -1462,7 +1459,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
    sits on the right inside the card. Not a grid, not a stack of uniform boxes. */
 .dialogues-content-row{display:flex; align-items:center; gap:4px; margin-top:28px; min-width:0;}
 .dialogues-meetbox{
-  position:relative; flex:0 0 360px; width:360px; height:480px;
+  position:relative; flex:0 0 390px; width:390px; height:600px;
   border-radius:24px;
   box-shadow:0 8px 30px rgba(43,43,43,0.08);
 }
@@ -1479,11 +1476,14 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
 }
 .dialogues-washi-top{
   position:absolute; top:-14px; left:50%; transform:translateX(-50%) rotate(-2deg);
-  width:70px; height:26px; background:rgba(188,130,103,0.6);
-  box-shadow:0 2px 4px rgba(43,43,43,0.12); z-index:4;
+  width:76px; height:26px; background-color:rgba(188,130,103,0.6); z-index:4;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0.05) 45%, rgba(0,0,0,0.06) 100%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0 1px, transparent 1px 4px);
+  clip-path:polygon(0 6%, 3% 0, 7% 5%, 11% 0, 89% 2%, 93% 0, 97% 6%, 100% 2%, 98% 20%, 100% 38%, 97% 56%, 100% 74%, 98% 100%, 93% 96%, 89% 100%, 11% 98%, 7% 100%, 3% 95%, 0 100%, 2% 80%, 0 62%, 3% 44%, 0 26%);
 }
 .dialogues-meetbox-text{
-  position:absolute; right:6px; top:25px; height:430px; width:155px;
+  position:absolute; right:6px; top:25px; height:550px; width:170px;
   display:flex; align-items:center; text-align:center;
   font-family:'Special Elite', 'Amaranth', sans-serif; font-weight:700; font-size:17px;
   line-height:1.55; color:var(--paper); margin:0;
@@ -1494,11 +1494,32 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
 .dialogues-blob{z-index:2;}
 .dialogues-meetbox-text{z-index:3;}
 .dialogues-blob{
-  position:absolute; left:-45px; width:220px; height:130px; perspective:900px; cursor:pointer;
+  position:absolute; left:-45px; width:170px; height:136px; perspective:900px; cursor:pointer;
 }
-.dialogues-blob--1{top:25px; transform:rotate(-7deg);}
-.dialogues-blob--2{top:175px; transform:rotate(6deg); z-index:2;}
-.dialogues-blob--3{top:325px; transform:rotate(-5deg); z-index:3;}
+/* zigzag: 1 and 3 hang off the left edge, 2 and 4 sit further in, each tucked a
+   little under the next; whichever card is hovered or flipped comes to the front */
+.dialogues-blob--1{top:36px;  transform:rotate(-5deg);}
+.dialogues-blob--2{top:166px; left:18px; transform:rotate(4deg); z-index:2;}
+.dialogues-blob--3{top:296px; transform:rotate(-4deg); z-index:3;}
+.dialogues-blob--4{top:426px; left:18px; transform:rotate(5deg); z-index:4;}
+.dialogues-blob:hover, .dialogues-blob.is-flipped{z-index:10;}
+/* a strip of washi tape holding each card, made to look like the real thing:
+   see-through so the photo shows under it, torn zigzag ends (clip-path), a faint
+   sheen across the top and fine paper fibres running along it. One palette colour
+   per card; it sits on the card itself so it stays put when the card flips. */
+.dialogues-blob::before{
+  content:''; position:absolute; top:-9px; left:50%; width:58px; height:18px; z-index:6;
+  --tape:188,130,103;
+  background-color:rgba(var(--tape),0.72);
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.06) 45%, rgba(0,0,0,0.06) 100%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.14) 0 1px, transparent 1px 4px);
+  clip-path:polygon(0 8%, 4% 0, 9% 6%, 14% 0, 86% 2%, 91% 0, 96% 7%, 100% 2%, 97% 22%, 100% 40%, 96% 58%, 100% 76%, 97% 100%, 91% 95%, 86% 100%, 14% 98%, 9% 100%, 4% 94%, 0 100%, 3% 80%, 0 62%, 4% 44%, 0 26%);
+  transform:translateX(-50%) rotate(-4deg); pointer-events:none;
+}
+.dialogues-blob--2::before{--tape:242,200,121; background-color:rgba(var(--tape),0.78); transform:translateX(-50%) rotate(3deg);}
+.dialogues-blob--3::before{--tape:217,184,181; transform:translateX(-50%) rotate(-2deg);}
+.dialogues-blob--4::before{--tape:107,43,43; background-color:rgba(var(--tape),0.55); transform:translateX(-50%) rotate(5deg);}
 .dialogues-blob-inner{
   display:block; position:relative; width:100%; height:100%;
   transform-style:preserve-3d; transition:transform 0.6s ease;
@@ -1509,26 +1530,51 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
   border-radius:22px; border:1px solid var(--charcoal); overflow:hidden;
   box-shadow:0 8px 16px rgba(43,43,43,0.16);
 }
-.dialogues-blob-front img{width:100%; height:100%; object-fit:cover; display:block;}
+/* every photo card uses the A4 photo's own shape (about 5:4), so landscape group shots
+   show in full and portrait selfies only lose a little sky/floor, kept centred a bit
+   high so faces never get cut */
+.dialogues-blob-front img{width:100%; height:100%; object-fit:cover; object-position:center 35%; display:block;}
 .dialogues-blob-back{
   transform:rotateY(180deg); background:var(--charcoal);
   display:flex; align-items:center; justify-content:center; text-align:center;
 }
+/* flip-side caption: who (bold), their role as a small subheading underneath, then
+   one soft pill holding the event (typewriter, golden) and, below it, a pin with
+   city, country and year */
+.blob-who{font-size:12px; font-weight:800; color:var(--paper); line-height:1.2;}
+.blob-role{margin-top:-3px; font-size:10px; font-weight:500; line-height:1.2; color:rgba(255,253,249,0.7);}
+.blob-place{
+  margin-top:8px; padding:5px 11px; border-radius:12px; background:rgba(242,200,121,0.16);
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+}
+.blob-event{font-family:'Special Elite','Inter',monospace; font-size:9.5px; font-weight:400; line-height:1.35; color:var(--win-lit); letter-spacing:0.02em;}
+.blob-loc{display:inline-flex; align-items:center; gap:3px; font-family:'Inter',sans-serif; font-size:8.5px; font-weight:500; color:rgba(255,253,249,0.78);}
+.blob-pin{width:9px; height:9px; flex-shrink:0; color:var(--win-lit);}
 .dialogues-blob-back a{
-  color:var(--paper); text-decoration:none; padding:12px;
-  font-family:'Inter',sans-serif; font-weight:700; font-size:13px; line-height:1.55;
+  color:var(--paper); text-decoration:none; padding:12px 14px;
+  font-family:'Inter',sans-serif; font-weight:700; font-size:11.5px; line-height:1.3;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
 }
 @media (max-width:900px){
   .dialogues-content-row{flex-direction:column; align-items:stretch;}
-  .dialogues-meetbox{width:calc(100% - 60px); max-width:360px; margin-left:60px; height:420px;}
+  .dialogues-meetbox{flex:0 0 auto; width:calc(100% - 60px); max-width:390px; margin-left:60px; height:600px;}
 }
 @media (max-width:480px){
-  .dialogues-meetbox{width:calc(100% - 45px); margin-left:45px; height:380px;}
-  .dialogues-blob{left:-32px; width:170px; height:100px;}
-  .dialogues-blob--1{top:18px;}
-  .dialogues-blob--2{top:135px;}
-  .dialogues-blob--3{top:252px;}
-  .dialogues-meetbox-text{width:120px; font-size:15px; top:18px; height:340px;}
+  .dialogues-meetbox{width:calc(100% - 45px); margin-left:45px; height:480px;}
+  .dialogues-blob{left:-30px; width:145px; height:116px;}
+  .dialogues-blob-back a{padding:6px 10px; gap:2px;}
+  .blob-who{font-size:10.5px;}
+  .blob-role{font-size:8.5px;}
+  .blob-place{margin-top:5px; padding:3px 8px; border-radius:10px;}
+  .blob-event{font-size:8.5px;}
+  .blob-loc{font-size:7.5px;}
+  .blob-pin{width:8px; height:8px;}
+  .dialogues-blob--1{top:16px;}
+  .dialogues-blob--2{top:124px; left:4px;}
+  .dialogues-blob--3{top:232px;}
+  .dialogues-blob--4{top:340px; left:4px;}
+  .dialogues-blob::before{width:46px; height:14px; top:-7px;}
+  .dialogues-meetbox-text{width:120px; font-size:15px; top:18px; height:440px;}
 }
 
 
@@ -1752,7 +1798,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
   position:relative;
   width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw);
   margin-top:20px;
-  display:grid; grid-template-columns:1fr 0.75fr; align-items:stretch;
+  display:grid; grid-template-columns:0.85fr 1fr; align-items:stretch;
   min-height:min(46vh, 420px);
 }
 
@@ -1802,7 +1848,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
 }
 .studio-quote-line{
   font-family:'Big Shoulders Display',sans-serif; font-weight:800;
-  font-size:clamp(21px,3.1vw,36px); line-height:1.28; letter-spacing:-0.01em;
+  font-size:clamp(24px,3.8vw,46px); line-height:1.25; letter-spacing:-0.01em;
   color:var(--charcoal); margin:0;
 }
 .studio-quote-line .hl-terracotta{color:var(--terracotta);}
@@ -1830,7 +1876,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
    badge, right-aligned like everything else in this column. */
 .studio-press-box{
   display:flex; flex-direction:column; align-items:center; gap:9px;
-  width:184px; padding:14px 14px 13px;
+  width:260px; padding:16px 16px 15px;
   background:var(--paper);
   border:1.5px solid var(--charcoal);
   box-shadow:0 0 0 4px var(--paper), 0 0 0 5.5px var(--charcoal), 0 6px 16px rgba(43,43,43,0.12);
@@ -1843,7 +1889,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
   box-shadow:0 0 0 4px var(--paper), 0 0 0 5.5px var(--terracotta), 0 10px 20px rgba(43,43,43,0.16);
 }
 .studio-press-label{
-  font-family:'Special Elite', 'Inter', monospace; font-size:10px; letter-spacing:0.14em;
+  font-family:'Special Elite', 'Inter', monospace; font-size:11.5px; letter-spacing:0.14em;
   text-transform:uppercase; color:var(--text-secondary);
 }
 .studio-press-thumb{
@@ -1855,7 +1901,7 @@ a.work-detail-logo:hover{transform:scale(1.08); opacity:0.85;}
   filter:sepia(0.2) saturate(0.75) contrast(1.02);
 }
 @media (max-width:640px){
-  .studio-press-box{width:168px;}
+  .studio-press-box{width:210px;}
 }
 @media (max-width:640px){
   .studio-quote-row{grid-template-columns:1fr; min-height:auto;}
@@ -2202,3 +2248,18 @@ footer.site-footer{
   [data-magnify]{cursor:auto;}
   .magnify-lens{display:none;}
 }
+
+/* ---- Polaroids inside an opened Work/Recognition card are now clickable (they open
+   in #photoLightbox, see script.js): hand cursor, plus a small straighten-and-lift on
+   hover so they read as something you can open. Placeholders stay inert. ---- */
+.work-detail-photo{transition:transform 0.2s ease, box-shadow 0.2s ease;}
+.work-detail-photo:has(.work-detail-photo-inner:not(.no-image)){
+  cursor:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='38' viewBox='0 0 50 56'><rect x='12' y='26' width='26' height='22' rx='9' fill='%23FFFDF9' stroke='%232B2B2B' stroke-width='2.4'/><rect x='14' y='5' width='9' height='26' rx='4.5' fill='%23FFFDF9' stroke='%232B2B2B' stroke-width='2.4'/><rect x='23' y='9' width='8' height='22' rx='4' fill='%23FFFDF9' stroke='%232B2B2B' stroke-width='2.2'/><rect x='31' y='13' width='7.5' height='18' rx='3.7' fill='%23FFFDF9' stroke='%232B2B2B' stroke-width='2'/><path d='M12 37 C5 35 4.5 28 10 26 C13.5 24.6 16 27 16 30.5 L16 40 Z' fill='%23FFFDF9' stroke='%232B2B2B' stroke-width='2.4' stroke-linejoin='round'/><line x1='23' y1='31' x2='23' y2='35' stroke='%232B2B2B' stroke-width='1.4'/><line x1='31' y1='31' x2='31' y2='35' stroke='%232B2B2B' stroke-width='1.4'/></svg>") 12 5, pointer;
+}
+@media (hover:hover) and (pointer:fine){
+  .work-detail-photo:has(.work-detail-photo-inner:not(.no-image)):hover{
+    transform:rotate(0deg) scale(1.08); z-index:2;
+    box-shadow:0 14px 26px rgba(43,43,43,0.26);
+  }
+}
+@media (prefers-reduced-motion: reduce){ .work-detail-photo{transition:none;} }
